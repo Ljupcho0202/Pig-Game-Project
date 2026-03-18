@@ -1,0 +1,122 @@
+'use strict';
+
+// Selecting elements
+const player0El = document.querySelector('.player--0');
+const player1El = document.querySelector('.player--1');
+const score0El = document.querySelector('#score--0');
+const score1El = document.getElementById('score--1');
+const current0El = document.getElementById('current--0');
+const current1El = document.getElementById('current--1');
+const diceEl = document.querySelector('.dice');
+const btnNew = document.querySelector('.btn--new');
+const btnRoll = document.querySelector('.btn--roll');
+const btnHold = document.querySelector('.btn--hold');
+
+// Starting conditions
+
+score0El.textContent = 0;
+score1El.textContent = 0;
+diceEl.classList.add('hidden');
+
+let scores, currentScore, activePlayer, playing;
+
+const init = function () {
+  scores = [0, 0];
+  currentScore = 0;
+  activePlayer = 0;
+  playing = true;
+
+  document.getElementById('current--0').textContent = 0;
+  document.getElementById('current--1').textContent = 0;
+  document.querySelector('#score--0').textContent = 0;
+  document.getElementById('score--1').textContent = 0;
+
+  diceEl.classList.remove('hidden');
+  document.querySelector('.player--0').classList.remove('player--winner');
+  document.querySelector('.player--1').classList.remove('player--winner');
+
+  document.querySelector('.player--0').classList.add('player--active');
+  document.querySelector('.player--1').classList.remove('player--active');
+};
+
+init();
+
+const switchPlayer = function () {
+  document.getElementById(`current--${activePlayer}`).textContent = 0;
+  currentScore = 0;
+  activePlayer = activePlayer === 0 ? 1 : 0;
+  player0El.classList.toggle('player--active');
+  player1El.classList.toggle('player--active');
+};
+
+// Rolling dice functionality
+
+btnRoll.addEventListener('click', function () {
+  if (playing) {
+    // 1. Generating a random dice roll
+    const dice = Math.trunc(Math.random() * 6) + 1;
+
+    // 2. Display the dice
+    diceEl.classList.remove('hidden');
+    diceEl.src = `dice-${dice}.png`;
+    console.log(dice);
+
+    // 3. Check for rolled 1:
+    if (dice !== 1) {
+      // if true, add the dice to current score
+      currentScore = currentScore + dice;
+      document.getElementById(`current--${activePlayer}`).textContent =
+        currentScore;
+    } else {
+      // switch to next player
+      switchPlayer();
+    }
+  }
+});
+// btnHold.addEventListener('click', function () {
+//   // The hold button will retrieve the current score as the total absolute score until the hold button is clicked again
+//   if (activePlayer === 0) {
+//     // If the active player is 1
+
+//     scores[0] += currentScore; // Player 1 retrieves
+//     document.getElementById('score--0').textContent = scores[0];
+//     currentScore = 0;
+//     document.getElementById('current--0').textContent = currentScore;
+//     activePlayer = 1;
+//     player0El.classList.toggle('player--active');
+//     player1El.classList.toggle('player--active');
+//   } else if (activePlayer !== 0) {
+//     // Else it is player 2,
+//     scores[1] += currentScore; // Player 2 retrieves the score
+//     document.getElementById('score--1').textContent = scores[1];
+//     currentScore = 0; // Current resets to 0
+//     document.getElementById('current--1').textContent = currentScore;
+//     activePlayer = 0;
+
+//     player0El.classList.toggle('player--active');
+//     player1El.classList.toggle('player--active');
+//   }
+// });
+
+btnHold.addEventListener('click', function () {
+  if (playing) {
+    scores[activePlayer] += currentScore;
+    document.getElementById(`score--${activePlayer}`).textContent =
+      scores[activePlayer];
+    if (scores[activePlayer] >= 20) {
+      playing = false;
+      diceEl.classList.add('hidden');
+      document
+        .querySelector(`.player--${activePlayer}`)
+        .classList.add('player--winner');
+
+      document
+        .querySelector(`.player--${activePlayer}`)
+        .classList.remove('player--active');
+    } else {
+      switchPlayer();
+    }
+  }
+});
+
+btnNew.addEventListener('click', init);
